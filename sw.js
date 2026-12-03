@@ -1,9 +1,9 @@
-/* Empaque moto — service worker v1 (network-first for HTML) */
-const CACHE = 'empaque-moto-v1';
+/* Empaque moto — service worker v2 (network-first for HTML) */
+const CACHE = 'empaque-moto-v2';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png',
-  './apple-touch-icon.png', './favicon-32.png', './favicon.svg'
+  './apple-touch-icon.png', './favicon-32.png'
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
