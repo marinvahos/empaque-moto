@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f2b705" />
+<meta name="color-scheme" content="light" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Empaque" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<title>Empaque moto</title>
+<style>
+:root {
+  --bg:#f6f4ee; --surface:#fff; --text:#1d232e; --muted:#5b6577; --accent:#2a3345;
+  --yellow:#f2b705; --yellow-soft:#fff3c4; --done-bg:#d7f0dc; --done-text:#14532d;
+  --ok:#1f9d55; --border:#dcd8cc; --danger:#c0392b; --skip:#e9e6dd;
+  --safe-bottom:env(safe-area-inset-bottom,0px); --safe-top:env(safe-area-inset-top,0px);
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden}
+body{padding:calc(10px + var(--safe-top)) 14px calc(110px + var(--safe-bottom)) 14px}
+.app{max-width:460px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:none}
+h1{margin:0;font-size:1.5rem;font-weight:800;color:var(--accent)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.top img{width:56px;height:56px;border-radius:14px}
+.top .sub{color:var(--muted);font-size:1rem;margin-top:2px}
+.bar{height:16px;background:var(--skip);border-radius:8px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ok);border-radius:8px;transition:width .3s ease}
+.overall{background:var(--surface);border:2px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px}
+.overall .big{font-size:1.35rem;font-weight:800;margin-bottom:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;border-radius:18px;font-size:1.25rem;font-weight:800}
+.btn-primary{background:var(--yellow);color:#1d232e;box-shadow:0 3px 0 #b88a00}
+.btn-primary:active{transform:translateY(2px);box-shadow:0 1px 0 #b88a00}
+.btn-secondary{background:var(--accent);color:#fff}
+.btn-ghost{background:#ebe8de;color:var(--text);font-size:1.05rem;min-height:56px}
+.btn-danger{background:var(--danger);color:#fff}
+.cards{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.card{display:block;text-align:left;width:100%;background:var(--surface);border:2px solid var(--border);border-radius:18px;padding:14px 16px;min-height:78px}
+.card:active{opacity:.9}
+.card .row1{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.card .name{font-size:1.25rem;font-weight:800;line-height:1.2}
+.card .cnt{font-size:1.05rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.card.complete{background:var(--done-bg);border-color:#9fd6ac}
+.card.complete .cnt{color:var(--done-text)}
+.card.complete .bar{background:#b9e2c2}
+.tools{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.tools2{display:flex;gap:10px}
+.tools2 .btn{min-height:56px;font-size:1.05rem}
+/* section view */
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{min-width:64px;height:56px;border-radius:16px;background:#ebe8de;font-size:1.5rem;font-weight:800}
+.sec-title{flex:1;font-size:1.45rem;font-weight:800;line-height:1.15;color:var(--accent)}
+.sec-prog{margin-bottom:14px}
+.sec-prog .t{font-size:1.15rem;font-weight:700;margin-bottom:6px}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:stretch;background:var(--surface);border:2px solid var(--border);border-radius:18px;overflow:hidden;min-height:72px}
+.item .main{flex:1;display:flex;align-items:center;gap:14px;padding:10px 14px;background:transparent;text-align:left;min-width:0}
+.box{width:44px;height:44px;flex-shrink:0;border-radius:12px;border:3px solid #9aa3b2;background:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:#fff;line-height:1}
+.item.done{background:var(--done-bg);border-color:#9fd6ac}
+.item.done .box{background:var(--ok);border-color:var(--ok)}
+.item.done .lbl{text-decoration:line-through;color:var(--done-text)}
+.lbl{font-size:1.25rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.item .side{display:flex;flex-direction:column;justify-content:center;padding:6px 8px 6px 0}
+.skipbtn{min-width:78px;min-height:48px;border-radius:12px;background:#ebe8de;font-size:.85rem;font-weight:800;color:var(--muted);padding:4px 8px;line-height:1.1}
+.item.skipped{background:var(--skip);border-style:dashed}
+.item.skipped .lbl{color:var(--muted);text-decoration:line-through}
+.item.skipped .box{background:#d4d0c4;border-color:#d4d0c4;color:#8b8678}
+.item.skipped .skipbtn{background:var(--yellow-soft);color:#7a5b00}
+.sep{margin:18px 4px 6px;font-weight:800;color:var(--muted);font-size:1rem}
+.edit-actions{display:flex;flex-direction:column;gap:6px;padding:6px 8px 6px 0;justify-content:center}
+.edit-actions button{min-width:76px;min-height:44px;border-radius:12px;background:#ebe8de;font-weight:800;font-size:.95rem}
+.edit-actions .del{background:#f8d9d5;color:var(--danger)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(246,244,238,.96);backdrop-filter:blur(6px);border-top:2px solid var(--border);padding:10px 14px calc(10px + var(--safe-bottom))}
+.nav .in{max-width:460px;margin:0 auto;display:flex;gap:10px}
+.nav .btn{min-height:60px}
+.nav .btn[disabled]{opacity:.35}
+.done-msg{background:var(--done-bg);color:var(--done-text);border-radius:16px;padding:14px;font-size:1.2rem;font-weight:800;text-align:center;margin-bottom:12px}
+.all-done{background:var(--yellow);color:#1d232e;border-radius:18px;padding:18px;font-size:1.4rem;font-weight:800;text-align:center;margin-bottom:14px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(20,24,32,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.modal{background:#fff;width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + var(--safe-bottom))}
+.modal h2{margin:0 0 6px;font-size:1.4rem}
+.modal p{margin:0 0 14px;font-size:1.1rem;color:var(--muted);line-height:1.35}
+.modal input[type=text],.modal textarea{width:100%;font:inherit;font-size:1.3rem;padding:14px;border:3px solid var(--border);border-radius:14px;margin-bottom:14px;background:#fff;color:var(--text)}
+.modal textarea{min-height:200px;font-size:.9rem;font-family:ui-monospace,monospace}
+.modal .btns{display:flex;flex-direction:column;gap:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--safe-bottom));background:var(--accent);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:60;max-width:90%;text-align:center}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:1.1rem}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="layer"></div>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'empaque-moto-v1';
+  var uidn = 0;
+  function uid(p) { uidn++; return p + Date.now().toString(36) + uidn + Math.random().toString(36).slice(2, 5); }
+
+  // ---------- Lista inicial (29 oct 2026) ----------
+  var SEED = [
+    ['Equipo de moto', ['Casco', 'Intercomunicador cargado y verificado', 'Guantes', 'Rodilleras', 'Impermeable', 'Botas impermeables', 'Chaqueta de moto', 'Gafas amarillas', 'Papeles de la moto', 'Llaves de la moto', 'Llaves del baúl', 'Cable de carga de la moto', 'Lubricar la cadena', 'Manual de la moto']],
+    ['Emergencia', ['Tarp', 'Navaja multiherramienta', 'Linterna de cabeza', 'Linterna potente', 'Cuerda', 'Botiquín']],
+    ['Llaves siempre', ['Casa de Bogotá: garaje y puerta', 'Apartamento de Medellín', 'Moto y baúl']],
+    ['Documentos', ['Cédula', 'Tarjeta débito', 'Tarjeta de TransMilenio', 'Tarjeta del metro', 'Pasaporte', 'Papeles de la moto']],
+    ['Trabajo y electrónica', ['Computador y su cargador', 'Teclado', 'Mouse', 'Celular de apoyo', 'Parlante pequeño', 'Micrófonos inalámbricos', 'Discos duros externos', 'Power bank', 'Cable USB', 'Audífonos', 'Reloj', 'Lapicero y lápiz', 'Mochila de acceso rápido']],
+    ['Audiovisual', ['Nikon D850 con batería, cargador y cable de datos', 'Flash Godox con cargador y transmisor', 'Lente macro', 'Lente de 50 mm', 'Láser verde', 'Insta360 X5 y su control remoto', 'Accesorios de la Insta360', 'Descargar la tarjeta de la Insta360', 'Batería de la Insta360 cargada', 'Dron']],
+    ['Bielka', ['Champú o jabón', 'Gentamicina óptica', 'Pelota o juguete', 'Cobija', 'Pijama', 'Carné de vacunación', 'Comida y recompensas', 'Correa y traílla', 'Platos para el agua del viaje', 'Probióticos', 'Bolsas para popó']],
+    ['Aseo personal', ['Champú anticaspa suave', 'Crema antidermatitis', 'Cicaplast Baume', 'Pastillero / medicamentos', 'Crema antisonar', 'Gotas para los ojos', 'Cepillo, crema dental y seda dental', 'Desodorante y perfume', 'CPAP']],
+    ['Ropa', ['2 pares de medias', '2 pantaloncillos', '1 pantalón', '1 camisa', '1 camiseta', '1 buzo o chaqueta ligera', '1 par de tenis']],
+    ['Otros', ['Cuaderno Snoopy', 'Cuaderno del Coyote', '3 libros que estoy leyendo', 'Armónica (opcional)', 'Pluma para reparar', 'Termo de agua', 'Termo de café']],
+    ['Antes de salir de la casa', ['Apagar la estufa y desconectar', 'Cerrar ventanas', 'Sacar la basura', 'Agua a las matas', 'Cerrar con llave', 'Tanquear la moto']]
+  ];
+  // Para este viaje (3 dic 2026) Harry dijo que NO lleva: Nikon, flash, lentes, dron.
+  var SKIP_FIRST = ['Nikon D850', 'Flash Godox', 'Lente macro', 'Lente de 50 mm', 'Dron'];
+
+  function seed() {
+    return {
+      v: 1,
+      sections: SEED.map(function (s) {
+        return {
+          id: uid('s'), name: s[0],
+          items: s[1].map(function (t) {
+            var skip = SKIP_FIRST.some(function (k) { return t.indexOf(k) === 0 && s[0] === 'Audiovisual'; });
+            return { id: uid('i'), text: t, checked: false, skip: skip };
+          })
+        };
+      })
+    };
+  }
+
+  var state;
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { var d = JSON.parse(raw); if (valid(d)) return d; }
+    } catch (e) {}
+    return seed();
+  }
+  function valid(d) {
+    return d && Array.isArray(d.sections) && d.sections.every(function (s) {
+      return s && typeof s.name === 'string' && Array.isArray(s.items) && s.items.every(function (i) { return i && typeof i.text === 'string'; });
+    });
+  }
+  function normalize(d) {
+    d.v = 1;
+    d.sections.forEach(function (s) {
+      s.id = s.id || uid('s');
+      s.items.forEach(function (i) { i.id = i.id || uid('i'); i.checked = !!i.checked; i.skip = !!i.skip; });
+    });
+    return d;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  state = normalize(load());
+  save();
+
+  var view = { name: 'home', sid: null, edit: false };
+  var app = document.getElementById('app');
+  var layer = document.getElementById('layer');
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function stats(sec) {
+    var n = 0, d = 0;
+    sec.items.forEach(function (i) { if (!i.skip) { n++; if (i.checked) d++; } });
+    return { total: n, done: d, pct: n ? Math.round(100 * d / n) : 100, complete: n === d };
+  }
+  function overall() {
+    var n = 0, d = 0;
+    state.sections.forEach(function (s) { var t = stats(s); n += t.total; d += t.done; });
+    return { total: n, done: d, pct: n ? Math.round(100 * d / n) : 100 };
+  }
+  function sec(id) { return state.sections.filter(function (s) { return s.id === id; })[0]; }
+  function buzz() { try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {} }
+  function toast(msg) {
+    var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2200);
+  }
+
+  // ---------- Modales ----------
+  function closeModal() { layer.innerHTML = ''; }
+  function modal(o) {
+    var h = '<div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true"><h2>' + esc(o.title) + '</h2>' +
+      (o.text ? '<p>' + esc(o.text) + '</p>' : '') +
+      (o.input !== undefined ? '<input type="text" id="mi" value="' + esc(o.input) + '" autocomplete="off" />' : '') +
+      (o.area !== undefined ? '<textarea id="ma" spellcheck="false">' + esc(o.area) + '</textarea>' : '') +
+      '<div class="btns">' +
+      '<button class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" id="mok">' + esc(o.ok || 'Listo') + '</button>' +
+      '<button class="btn btn-ghost" id="mcancel">' + esc(o.cancel || 'Cancelar') + '</button></div></div></div>';
+    layer.innerHTML = h;
+    var inp = document.getElementById('mi');
+    if (inp) { inp.focus(); inp.select(); }
+    document.getElementById('mcancel').onclick = closeModal;
+    document.getElementById('ov').onclick = function (e) { if (e.target.id === 'ov') closeModal(); };
+    function go() {
+      var v = inp ? inp.value.trim() : (document.getElementById('ma') ? document.getElementById('ma').value : '');
+      if (inp && !v) { inp.focus(); return; }
+      closeModal(); o.onOk(v);
+    }
+    document.getElementById('mok').onclick = go;
+    if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  }
+
+  // ---------- Vistas ----------
+  function renderHome() {
+    var o = overall();
+    var all = o.total > 0 && o.done === o.total;
+    var next = state.sections.filter(function (s) { return !stats(s).complete; })[0];
+    var h = '<div class="top"><img src="icon-192.png" alt="" /><div><h1>Empaque moto</h1><div class="sub">Bogotá ↔ Medellín · con Bielka</div></div></div>';
+    h += '<div class="overall"><div class="big">Todo: ' + o.done + ' de ' + o.total + ' (' + o.pct + '%)</div><div class="bar"><i style="width:' + o.pct + '%"></i></div></div>';
+    if (all) h += '<div class="all-done">🏍️ ¡Todo listo! Buen viaje, Harry.</div>';
+    else if (next) h += '<button class="btn btn-primary" data-act="open" data-id="' + next.id + '">Seguir: ' + esc(next.name) + ' →</button>';
+    h += '<div class="cards">';
+    state.sections.forEach(function (s) {
+      var t = stats(s);
+      h += '<button class="card' + (t.complete ? ' complete' : '') + '" data-act="open" data-id="' + s.id + '"><div class="row1"><span class="name">' + (t.complete ? '✓ ' : '') + esc(s.name) + '</span><span class="cnt">' + t.done + '/' + t.total + '</span></div><div class="bar"><i style="width:' + t.pct + '%"></i></div></button>';
+    });
+    h += '</div><div class="tools">' +
+      '<button class="btn btn-ghost" data-act="addsec">＋ Nueva sección</button>' +
+      '<button class="btn btn-secondary" data-act="newtrip">🏍️ Nuevo viaje</button>' +
+      '<div class="tools2"><button class="btn btn-ghost" data-act="export">⬇ Exportar</button><button class="btn btn-ghost" data-act="import">⬆ Importar</button></div>' +
+      '</div>';
+    app.innerHTML = h;
+  }
+
+  function itemHtml(it) {
+    var cls = 'item' + (it.skip ? ' skipped' : it.checked ? ' done' : '');
+    var h = '<div class="' + cls + '">';
+    if (view.edit) {
+      h += '<div class="main" style="cursor:default"><span class="lbl">' + esc(it.text) + '</span></div>' +
+        '<div class="edit-actions"><button data-act="edititem" data-id="' + it.id + '">Editar</button><button class="del" data-act="delitem" data-id="' + it.id + '">Borrar</button></div>';
+    } else {
+      h += '<button class="main" data-act="check" data-id="' + it.id + '"' + (it.skip ? ' disabled' : '') + '><span class="box">' + (it.skip ? '–' : it.checked ? '✓' : '') + '</span><span class="lbl">' + esc(it.text) + '</span></button>' +
+        '<div class="side"><button class="skipbtn" data-act="skip" data-id="' + it.id + '">' + (it.skip ? 'Sí va' : 'No va') + '</button></div>';
+    }
+    return h + '</div>';
+  }
+
+  function renderSection() {
+    var s = sec(view.sid);
+    if (!s) { view = { name: 'home' }; return render(); }
+    var idx = state.sections.indexOf(s);
+    var t = stats(s);
+    var h = '<div class="sec-head"><button class="back" data-act="home" aria-label="Volver">←</button><div class="sec-title">' + esc(s.name) + '</div></div>';
+    h += '<div class="sec-prog"><div class="t">' + t.done + ' de ' + t.total + (t.complete && t.total ? ' · ¡Completo!' : '') + '</div><div class="bar"><i style="width:' + t.pct + '%"></i></div></div>';
+    if (t.complete && t.total && !view.edit) h += '<div class="done-msg">✓ Sección completa</div>';
+    var active = s.items.filter(function (i) { return !i.skip; });
+    var skipped = s.items.filter(function (i) { return i.skip; });
+    h += '<div class="items">';
+    if (view.edit) {
+      s.items.forEach(function (i) { h += itemHtml(i); });
+    } else {
+      active.forEach(function (i) { h += itemHtml(i); });
+    }
+    h += '</div>';
+    if (!view.edit && skipped.length) {
+      h += '<div class="sep">No van este viaje (' + skipped.length + ')</div><div class="items">';
+      skipped.forEach(function (i) { h += itemHtml(i); });
+      h += '</div>';
+    }
+    if (!s.items.length) h += '<div class="empty">Esta sección está vacía.</div>';
+    if (view.edit) {
+      h += '<div class="tools"><button class="btn btn-primary" data-act="additem">＋ Agregar cosa</button>' +
+        '<button class="btn btn-ghost" data-act="renamesec">Cambiar nombre de la sección</button>' +
+        '<button class="btn btn-ghost" style="color:var(--danger)" data-act="delsec">Borrar sección</button>' +
+        '<button class="btn btn-secondary" data-act="editoff">Terminar de editar</button></div>';
+    } else {
+      h += '<div class="tools"><button class="btn btn-ghost" data-act="editon">✎ Editar esta sección</button></div>';
+    }
+    h += '<div class="nav"><div class="in">' +
+      '<button class="btn btn-ghost" data-act="prev"' + (idx <= 0 ? ' disabled' : '') + '>← Anterior</button>' +
+      '<button class="btn ' + (t.complete ? 'btn-primary' : 'btn-secondary') + '" data-act="next">' + (idx >= state.sections.length - 1 ? 'Inicio' : 'Siguiente →') + '</button></div></div>';
+    app.innerHTML = h;
+  }
+
+  var scrollKeep = null;
+  function render() {
+    var y = window.scrollY;
+    if (view.name === 'home') renderHome(); else renderSection();
+    if (scrollKeep !== null) { window.scrollTo(0, scrollKeep); scrollKeep = null; }
+    else window.scrollTo(0, view.keepY ? y : 0);
+    view.keepY = false;
+  }
+  function rerenderKeep() { scrollKeep = window.scrollY; render(); }
+
+  function findItem(id) {
+    var res = null;
+    state.sections.forEach(function (s) { s.items.forEach(function (i) { if (i.id === id) res = { s: s, i: i }; }); });
+    return res;
+  }
+
+  // ---------- Acciones ----------
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b || b.disabled) return;
+    var act = b.dataset.act, id = b.dataset.id;
+    switch (act) {
+      case 'open': view = { name: 'sec', sid: id, edit: false }; render(); break;
+      case 'home': view = { name: 'home' }; render(); break;
+      case 'prev': case 'next': {
+        var i = state.sections.findIndex(function (s) { return s.id === view.sid; });
+        var j = act === 'prev' ? i - 1 : i + 1;
+        if (j < 0) return;
+        if (j >= state.sections.length) { view = { name: 'home' }; } else { view = { name: 'sec', sid: state.sections[j].id, edit: false }; }
+        render(); break;
+      }
+      case 'check': {
+        var f = findItem(id); if (!f || f.i.skip) return;
+        f.i.checked = !f.i.checked; save(); buzz(); rerenderKeep();
+        if (f.i.checked && stats(f.s).complete) buzz();
+        break;
+      }
+      case 'skip': {
+        var g = findItem(id); if (!g) return;
+        g.i.skip = !g.i.skip; save(); buzz(); rerenderKeep(); break;
+      }
+      case 'editon': view.edit = true; render(); break;
+      case 'editoff': view.edit = false; render(); break;
+      case 'additem': modal({ title: 'Agregar cosa', input: '', ok: 'Agregar', onOk: function (v) { sec(view.sid).items.push({ id: uid('i'), text: v, checked: false, skip: false }); save(); rerenderKeep(); } }); break;
+      case 'edititem': { var h = findItem(id); modal({ title: 'Editar cosa', input: h.i.text, ok: 'Guardar', onOk: function (v) { h.i.text = v; save(); rerenderKeep(); } }); break; }
+      case 'delitem': { var k = findItem(id); modal({ title: '¿Borrar esta cosa?', text: k.i.text, ok: 'Sí, borrar', danger: true, onOk: function () { k.s.items = k.s.items.filter(function (x) { return x.id !== id; }); save(); rerenderKeep(); } }); break; }
+      case 'renamesec': { var s1 = sec(view.sid); modal({ title: 'Nombre de la sección', input: s1.name, ok: 'Guardar', onOk: function (v) { s1.name = v; save(); render(); } }); break; }
+      case 'delsec': { var s2 = sec(view.sid); modal({ title: '¿Borrar la sección «' + s2.name + '»?', text: 'Se borran también sus ' + s2.items.length + ' cosas.', ok: 'Sí, borrar', danger: true, onOk: function () { state.sections = state.sections.filter(function (x) { return x.id !== s2.id; }); save(); view = { name: 'home' }; render(); } }); break; }
+      case 'addsec': modal({ title: 'Nueva sección', input: '', ok: 'Crear', onOk: function (v) { var n = { id: uid('s'), name: v, items: [] }; state.sections.push(n); save(); view = { name: 'sec', sid: n.id, edit: true }; render(); } }); break;
+      case 'newtrip': modal({ title: '¿Empezar un viaje nuevo?', text: 'Se desmarcan todas las cosas y vuelven a contar las que estaban en «No va». Tu lista se queda igual.', ok: 'Sí, nuevo viaje', danger: true, onOk: function () { state.sections.forEach(function (s) { s.items.forEach(function (i) { i.checked = false; i.skip = false; }); }); save(); view = { name: 'home' }; render(); toast('Viaje nuevo listo'); } }); break;
+      case 'export': doExport(); break;
+      case 'import': doImport(); break;
+    }
+  });
+
+  function doExport() {
+    var json = JSON.stringify(state, null, 2);
+    try {
+      var blob = new Blob([json], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'empaque-moto.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      toast('Lista exportada');
+    } catch (e) {
+      modal({ title: 'Copia este texto', area: json, ok: 'Cerrar', cancel: 'Cancelar', onOk: function () {} });
+    }
+  }
+  function applyImport(text) {
+    var d;
+    try { d = JSON.parse(text); } catch (e) { toast('Ese archivo no es JSON válido'); return; }
+    if (!valid(d)) { toast('El archivo no tiene el formato de la lista'); return; }
+    modal({ title: '¿Reemplazar tu lista?', text: 'Se cambia la lista actual por la del archivo (' + d.sections.length + ' secciones).', ok: 'Sí, reemplazar', danger: true, onOk: function () { state = normalize(d); save(); view = { name: 'home' }; render(); toast('Lista importada'); } });
+  }
+  function doImport() {
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/json,.json';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var r = new FileReader(); r.onload = function () { applyImport(String(r.result)); }; r.readAsText(f);
+    };
+    inp.click();
+  }
+
+  render();
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
